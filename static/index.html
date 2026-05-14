@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GitHub Repo Explorer</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+      mermaid.initialize({ startOnLoad: false, theme: "neutral" });
+      window.renderMermaid = async (source) => {
+        const target = document.querySelector("#diagram");
+        const { svg } = await mermaid.render("repoDiagram", source);
+        target.innerHTML = svg;
+      };
+    </script>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="workspace">
+        <div class="query-panel">
+          <div>
+            <p class="eyebrow">AI Codebase Visualizer</p>
+            <h1>GitHub Repo Explorer</h1>
+          </div>
+          <form id="repo-form">
+            <label>
+              Repository URL
+              <input
+                id="repo-url"
+                name="repo_url"
+                type="url"
+                required
+                placeholder="https://github.com/owner/repo"
+              />
+            </label>
+            <label>
+              Branch
+              <input id="branch" name="branch" type="text" placeholder="default branch" />
+            </label>
+            <button type="submit">Analyze</button>
+          </form>
+          <p id="status" class="status">Ready to inspect a repository.</p>
+        </div>
+
+        <section id="results" class="results hidden">
+          <div class="summary-band">
+            <div>
+              <p class="eyebrow" id="repo-name"></p>
+              <h2>Repository Overview</h2>
+            </div>
+            <div class="metrics">
+              <span id="complexity"></span>
+              <span id="cache"></span>
+            </div>
+            <p id="summary"></p>
+            <div id="tech-stack" class="chips"></div>
+          </div>
+
+          <div class="analysis-grid">
+            <section class="architecture-panel">
+              <div class="section-head">
+                <h2>Architecture</h2>
+                <div class="diagram-tools" aria-label="Diagram zoom controls">
+                  <button id="zoom-out" type="button" title="Zoom out">-</button>
+                  <button id="zoom-reset" type="button" title="Reset zoom">1:1</button>
+                  <button id="zoom-in" type="button" title="Zoom in">+</button>
+                </div>
+              </div>
+              <div id="diagram" class="diagram"></div>
+            </section>
+            <section>
+              <h2>Folders</h2>
+              <div id="folders" class="folder-list"></div>
+            </section>
+          </div>
+        </section>
+      </section>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

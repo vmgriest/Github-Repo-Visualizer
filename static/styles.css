@@ -1,0 +1,277 @@
+:root {
+  color-scheme: light;
+  --ink: #172026;
+  --muted: #5d6972;
+  --line: #d6dee3;
+  --surface: #ffffff;
+  --band: #eef5f1;
+  --accent: #0f766e;
+  --accent-strong: #134e4a;
+  --warn: #9a3412;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: #f8faf9;
+}
+
+.shell {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 28px 0 48px;
+}
+
+.workspace {
+  display: grid;
+  gap: 24px;
+}
+
+.query-panel {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--accent-strong);
+  text-transform: uppercase;
+}
+
+h1,
+h2 {
+  margin: 0;
+  letter-spacing: 0;
+}
+
+h1 {
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  line-height: 0.96;
+}
+
+h2 {
+  font-size: 1.15rem;
+}
+
+form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px auto;
+  gap: 12px;
+  align-items: end;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0 12px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+}
+
+button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 18px;
+  font: inherit;
+  font-weight: 800;
+  color: #fff;
+  background: var(--accent);
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.status {
+  min-height: 22px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.results {
+  display: grid;
+  gap: 20px;
+}
+
+.hidden {
+  display: none;
+}
+
+.summary-band {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  background: var(--band);
+  border: 1px solid #c7d9d1;
+  border-radius: 8px;
+}
+
+.summary-band p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.metrics,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.metrics span,
+.chips span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  background: #fff;
+}
+
+.analysis-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.analysis-grid > section {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.architecture-panel {
+  min-height: 720px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.diagram-tools {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.diagram-tools button {
+  width: 38px;
+  min-height: 34px;
+  padding: 0;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: #fff;
+}
+
+.diagram {
+  overflow: auto;
+  min-height: 650px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  padding: 18px;
+}
+
+.diagram svg {
+  display: block;
+  max-width: none !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 980px;
+  transform-origin: top left;
+}
+
+.folder-list {
+  display: grid;
+  gap: 10px;
+}
+
+.folder {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+  background: #fff;
+}
+
+.folder h3 {
+  margin: 0 0 6px;
+  font-size: 0.98rem;
+}
+
+.folder p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.file-list {
+  margin-top: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.file {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.file strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 820px) {
+  form,
+  .analysis-grid {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+  }
+
+  .architecture-panel {
+    min-height: 560px;
+  }
+
+  .diagram {
+    min-height: 500px;
+  }
+}
