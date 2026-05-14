@@ -6,7 +6,7 @@ services:
     environment:
       REDIS_URL: redis://redis:6379/0
       OLLAMA_BASE_URL: http://ollama:11434
-      OLLAMA_MODEL: gemma2:2b
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma4:26b}
     depends_on:
       - redis
       - ollama
@@ -37,4 +37,3 @@ services:
 
 volumes:
   ollama:
-

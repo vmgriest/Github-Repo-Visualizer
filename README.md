@@ -47,7 +47,7 @@ Copy `.env.example` to `.env` if you want to customize settings.
 - `GITHUB_TOKEN`: optional, raises GitHub API rate limits
 - `REDIS_URL`: defaults to `redis://localhost:6379/0`
 - `OLLAMA_BASE_URL`: defaults to `http://localhost:11434`
-- `OLLAMA_MODEL`: defaults to `gemma2:2b`
+- `OLLAMA_MODEL`: defaults to `gemma4:26b`
 - `CACHE_TTL_SECONDS`: defaults to 86400
 
 ## API
@@ -89,4 +89,3 @@ k6 run load-tests/analyze.js
 - Built a repo analysis pipeline that retrieves, prioritizes, and summarizes GitHub codebases using local LLM inference with deterministic fallbacks.
 - Generated Mermaid architecture diagrams and folder/file summaries to reduce manual codebase triage time.
 - Added Redis caching, async GitHub API calls, Docker Compose deployment, and k6 load testing for production-minded observability.
-
