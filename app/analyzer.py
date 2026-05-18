@@ -3,6 +3,7 @@ import hashlib
 from collections import defaultdict
 
 from app.config import Settings
+from app.dependency_diagram import build_dependency_mermaid
 from app.github_client import GitHubClient, RepoRef
 from app.models import AnalyzeResponse, FolderSummary, KeyFileSummary, RepoFile
 from app.summarizer import Summarizer
@@ -67,16 +68,23 @@ class RepoAnalyzer:
         summary = await self.summarizer.summarize_repo(ref.full_name, readme, tech_stack, fetched)
         warnings = self.build_warnings(file_tree, fetched)
 
+        language_stats = self.compute_language_stats(file_tree)
+        total_folders = len({file.path.rsplit("/", 1)[0] for file in file_tree if "/" in file.path})
+
         return AnalyzeResponse(
             repo=ref.full_name,
             branch=ref.branch or "main",
             summary=summary,
             diagram_mermaid=self.build_mermaid(ref.full_name, tree),
+            architecture_mermaid=build_dependency_mermaid(ref.full_name, fetched),
             folders=folders,
             tech_stack=tech_stack,
             complexity_score=self.complexity_score(file_tree),
             cache_hit=False,
             warnings=warnings,
+            total_files=len(file_tree),
+            total_folders=total_folders,
+            language_stats=language_stats,
         )
 
     def cache_key(self, repo_url: str, branch: str | None) -> str:
@@ -162,19 +170,26 @@ class RepoAnalyzer:
                 for file in tree
                 if file.path.rsplit("/", 1)[0] == folder and file.type == "file"
             )
-            summary = (
-                f"Contains {direct_count} direct files."
-                if folder != "."
-                else "Repository root containing high-signal project files."
-            )
+            langs = sorted({kf.language for kf in key_files if kf.language})
+            lang_str = f" ({', '.join(langs)})" if langs else ""
+            file_word = "file" if direct_count == 1 else "files"
+            if folder == ".":
+                summary = f"Root directory with {direct_count} top-level {file_word}{lang_str}."
+            else:
+                summary = f"{direct_count} {file_word}{lang_str}."
             if key_files:
-                summary += " Key files here suggest important setup or runtime behavior."
+                names = ", ".join(kf.name for kf in key_files[:3])
+                summary += f" Key: {names}."
             result.append(FolderSummary(name=folder.rsplit("/", 1)[-1], path=folder, summary=summary, key_files=key_files))
         return result
 
     @staticmethod
     def build_mermaid(repo_name: str, tree: list[RepoFile]) -> str:
-        lines = ["graph TD", f"  root[{_safe_label(repo_name)}]"]
+        lines = [
+            "%%{init: {'flowchart': {'nodeSpacing': 50, 'rankSpacing': 100}} }%%",
+            "graph LR",
+            f"  root[{_safe_label(repo_name)}]",
+        ]
         seen: set[str] = set()
         for item in tree[:80]:
             parts = item.path.split("/")
@@ -190,8 +205,17 @@ class RepoAnalyzer:
                 lines.append(f"  {parent} --> {node_id}")
                 parent = node_id
                 if len(lines) > 120:
-                    return "\n".join(lines)
+                    return "\n".join(dict.fromkeys(lines))
         return "\n".join(dict.fromkeys(lines))
+
+    @staticmethod
+    def compute_language_stats(files: list[RepoFile]) -> dict[str, int]:
+        stats: dict[str, int] = {}
+        for file in files:
+            lang = _language_for(file.path)
+            if lang:
+                stats[lang] = stats.get(lang, 0) + 1
+        return dict(sorted(stats.items(), key=lambda x: -x[1]))
 
     @staticmethod
     def complexity_score(files: list[RepoFile]) -> float:

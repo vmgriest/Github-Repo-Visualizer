@@ -7,10 +7,15 @@
     <link rel="stylesheet" href="/static/styles.css" />
     <script type="module">
       import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
-      mermaid.initialize({ startOnLoad: false, theme: "neutral" });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "neutral",
+        flowchart: { useMaxWidth: false, htmlLabels: true },
+      });
       window.renderMermaid = async (source) => {
         const target = document.querySelector("#diagram");
-        const { svg } = await mermaid.render("repoDiagram", source);
+        const uid = "repoDiagram" + Date.now();
+        const { svg } = await mermaid.render(uid, source);
         target.innerHTML = svg;
       };
     </script>
@@ -50,11 +55,22 @@
               <h2>Repository Overview</h2>
             </div>
             <div class="metrics">
+              <span id="stat-files"></span>
+              <span id="stat-folders"></span>
               <span id="complexity"></span>
               <span id="cache"></span>
             </div>
             <p id="summary"></p>
-            <div id="tech-stack" class="chips"></div>
+            <div class="summary-footer">
+              <div>
+                <p class="eyebrow">Tech Stack</p>
+                <div id="tech-stack" class="chips"></div>
+              </div>
+              <div class="lang-panel">
+                <p class="eyebrow">Language Breakdown</p>
+                <div id="lang-breakdown" class="lang-breakdown"></div>
+              </div>
+            </div>
           </div>
 
           <div class="analysis-grid">
@@ -62,17 +78,21 @@
               <div class="section-head">
                 <h2>Architecture</h2>
                 <div class="diagram-tools" aria-label="Diagram zoom controls">
-                  <button id="zoom-out" type="button" title="Zoom out">-</button>
+                  <button id="show-architecture" type="button" title="Show dependency architecture">Deps</button>
+                  <button id="show-tree" type="button" title="Show repository tree">Tree</button>
+                  <button id="zoom-out" type="button" title="Zoom out">−</button>
                   <button id="zoom-reset" type="button" title="Reset zoom">1:1</button>
                   <button id="zoom-in" type="button" title="Zoom in">+</button>
                 </div>
               </div>
               <div id="diagram" class="diagram"></div>
             </section>
-            <section>
-              <h2>Folders</h2>
-              <div id="folders" class="folder-list"></div>
-            </section>
+            <aside class="sidebar-panels">
+              <section class="folders-panel">
+                <h2>Folders</h2>
+                <div id="folders" class="folder-list"></div>
+              </section>
+            </aside>
           </div>
         </section>
       </section>

@@ -28,11 +28,15 @@ class AnalyzeResponse(BaseModel):
     branch: str
     summary: str
     diagram_mermaid: str
+    architecture_mermaid: str | None = None
     folders: list[FolderSummary]
     tech_stack: list[str]
     complexity_score: float
     cache_hit: bool = False
     warnings: list[str] = Field(default_factory=list)
+    total_files: int = 0
+    total_folders: int = 0
+    language_stats: dict[str, int] = Field(default_factory=dict)
 
 
 class RepoFile(BaseModel):
@@ -43,4 +47,3 @@ class RepoFile(BaseModel):
     download_url: str | None = None
     content: str | None = None
     lines: int = 0
-

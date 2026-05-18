@@ -1,0 +1,20 @@
+[
+  {
+    "repo": "sample/fastapi-cache-service",
+    "ideal_summary": "A FastAPI service that analyzes GitHub repositories, caches expensive LLM summaries in Redis, and renders Mermaid diagrams for developer review.",
+    "generated_summary": "This FastAPI project inspects GitHub repositories, uses Redis caching to avoid repeated LLM work, and returns Mermaid diagrams with summary data.",
+    "required_facts": ["FastAPI", "Redis", "GitHub", "Mermaid"]
+  },
+  {
+    "repo": "sample/react-dashboard",
+    "ideal_summary": "A React and Vite dashboard that calls a backend API, renders reusable UI components, and ships with TypeScript-based frontend tooling.",
+    "generated_summary": "The repository is a React dashboard built with Vite and TypeScript. It talks to an API and organizes the interface as reusable components.",
+    "required_facts": ["React", "Vite", "TypeScript", "API"]
+  },
+  {
+    "repo": "sample/python-cli",
+    "ideal_summary": "A Python command-line tool packaged with pyproject.toml, tested with pytest, and structured around a small reusable library module.",
+    "generated_summary": "This Python CLI is packaged through pyproject.toml, includes pytest tests, and keeps most behavior in a reusable module.",
+    "required_facts": ["Python", "pyproject.toml", "pytest", "CLI"]
+  }
+]

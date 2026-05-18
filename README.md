@@ -8,8 +8,10 @@ AI-powered codebase visualizer: paste a GitHub repository URL and get a file-tre
 - GitHub Contents API integration, no local clone required
 - Ollama-compatible LLM summarization with heuristic fallback
 - Redis cache with 24 hour TTL
-- Mermaid.js diagrams for repo structure
+- Mermaid.js diagrams for repo structure and dependency-level architecture
 - Smart file prioritization for README, app entrypoints, config, Docker, and dependency files
+- Dependency extraction from Python, Node, Go, Rust, Java, and Gradle manifests
+- Offline evaluation harness for summary quality checks
 - Docker Compose for API, Redis, Ollama, Prometheus, and Grafana
 - k6 load-test script
 
@@ -70,12 +72,49 @@ Copy `.env.example` to `.env` if you want to customize settings.
   "branch": "main",
   "summary": "Two-paragraph repository overview...",
   "diagram_mermaid": "graph TD\n  root[owner/repo] --> src[src/]",
+  "architecture_mermaid": "graph TD\n  repo[owner/repo] -->|declares| requirements[requirements.txt]",
   "folders": [],
   "tech_stack": ["Python", "FastAPI"],
   "complexity_score": 6.4,
   "cache_hit": false
 }
 ```
+
+## Architecture
+
+```mermaid
+flowchart LR
+  User[User] --> FastAPI[FastAPI API]
+  FastAPI --> Cache[Redis cache]
+  FastAPI --> GitHub[GitHub API]
+  FastAPI --> Ollama[Ollama local LLM]
+  FastAPI --> Diagram[Mermaid diagrams]
+  Cache --> FastAPI
+  GitHub --> FastAPI
+  Ollama --> FastAPI
+  Diagram --> User
+```
+
+## Production Considerations
+
+| Concern | Implementation |
+|---------|----------------|
+| LLM cost | Local Ollama inference plus 24h Redis cache keeps repeated analysis free |
+| Rate limits | Optional GitHub token support raises API limits for authenticated users |
+| Failures | Ollama timeout or outage falls back to deterministic file-priority summaries |
+| Observability | Docker Compose includes Prometheus and Grafana for local monitoring |
+| Load | k6 script exercises concurrent `/api/analyze` traffic |
+| Quality | `evaluation/run_eval.py` computes ROUGE-L and required-fact coverage for summary regressions |
+
+## Evaluation
+
+Run the offline evaluation harness:
+
+```bash
+python evaluation/run_eval.py
+```
+
+The harness reads `evaluation/cases.json`, compares generated summaries with ideal summaries, and reports ROUGE-L, factual coverage, and optional latency. Add real repository snapshots over time before changing prompts, model names, or file-prioritization logic.
 
 ## Load Test
 
@@ -85,7 +124,8 @@ k6 run load-tests/analyze.js
 
 ## Resume Bullets
 
-**GitHub Repo Explorer — AI Codebase Visualizer** | FastAPI, Ollama, Redis, Mermaid.js
+**GitHub Repo Explorer - AI Codebase Visualizer** | FastAPI, Ollama, Redis, Mermaid.js
 - Built a repo analysis pipeline that retrieves, prioritizes, and summarizes GitHub codebases using local LLM inference with deterministic fallbacks.
-- Generated Mermaid architecture diagrams and folder/file summaries to reduce manual codebase triage time.
+- Extracted dependency relationships from package manifests and generated Mermaid architecture diagrams beyond raw folder structure.
+- Added an evaluation harness for LLM-generated summaries using ROUGE-L and factual checks to catch prompt/model regressions.
 - Added Redis caching, async GitHub API calls, Docker Compose deployment, and k6 load testing for production-minded observability.
